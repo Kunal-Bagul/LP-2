@@ -1,0 +1,120 @@
+Employee Management System – Short Steps
+Step 1: Create Custom Object
+
+Go to:
+
+Setup → Object Manager → Create → Custom Object
+
+Property	Value
+Label	Employe
+Object Name	Employe
+Record Name	Employee Name
+
+Save.
+
+Step 2: Create Fields
+
+Go to:
+
+Employe → Fields & Relationships → New
+
+Field Label	API Name	Data Type
+Emp ID	Emp_ID__c	Text
+Email	Email__c	Email
+Birth Date	Birth_Date__c	Date
+Department	Department__c	Picklist
+Step 3: Add Picklist Values
+
+For Department add:
+
+IT
+HR
+Finance
+Sales
+
+Save.
+
+Step 4: Make Emp ID Unique
+
+Go to:
+
+Emp ID Field → Edit
+
+✅ Check Unique
+
+Save.
+
+Step 5: Create Apex Class
+
+Go to:
+
+Setup → Apex Classes → New
+
+Class Name:
+
+EmployeeManager
+
+Paste the given Apex code and Save.
+
+
+public class EmployeeManager {
+
+    // MENU OPTION 1: Add a new Employee
+    public static void addEmploye(String empId, String empName, String email, Date birthDate, String dept) {
+        try {
+            // Updated to Employe__c
+            Employe__c newEmp = new Employe__c(
+                Emp_ID__c = empId,
+                Name = empName,
+                Email__c = email,
+                Birth_Date__c = birthDate,
+                Department__c = dept
+            );
+            insert newEmp;
+            System.debug('SUCCESS: Employee [' + empName + '] added successfully to ' + dept + ' department.');
+        } catch (Exception e) {
+            System.debug('ERROR: Could not add employee. ' + e.getMessage());
+        }
+    }
+
+    // MENU OPTION 2: View All Employees
+    public static void viewAllEmployees() {
+        // Updated to Employe__c
+        List<Employe__c> emps = [SELECT Emp_ID__c, Name, Email__c, Birth_Date__c, Department__c FROM Employe__c ORDER BY Name ASC LIMIT 100];
+        
+        System.debug('========== EMPLOYEE DIRECTORY ==========');
+        if (emps.isEmpty()) {
+            System.debug('No employee records found.');
+        } else {
+            for(Employe__c emp : emps) {
+                System.debug('ID: ' + emp.Emp_ID__c + ' | Name: ' + emp.Name + ' | Dept: ' + emp.Department__c + ' | Email: ' + emp.Email__c);
+            }
+        }
+        System.debug('========================================');
+    }
+
+    // MENU OPTION 3: Update Employee Department
+    public static void updateDepartment(String empId, String newDept) {
+        try {
+            // Find the employee by their custom Emp_ID__c. Updated to Employe__c
+            Employe__c empToUpdate = [SELECT Id, Name, Department__c FROM Employe__c WHERE Emp_ID__c = :empId LIMIT 1];
+            empToUpdate.Department__c = newDept;
+            update empToUpdate;
+            System.debug('SUCCESS: ' + empToUpdate.Name + '\'s department updated to ' + newDept);
+        } catch (QueryException e) {
+            System.debug('ERROR: No employee found with ID: ' + empId);
+        }
+    }
+
+    // MENU OPTION 4: Delete an Employee
+    public static void deleteEmployee(String empId) {
+        try {
+            // Updated to Employe__c
+            Employe__c empToDelete = [SELECT Id, Name FROM Employe__c WHERE Emp_ID__c = :empId LIMIT 1];
+            delete empToDelete;
+            System.debug('SUCCESS: Employee [' + empToDelete.Name + '] has been removed from the system.');
+        } catch (QueryException e) {
+            System.debug('ERROR: No employee found with ID: ' + empId);
+        }
+    }
+}

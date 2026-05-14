@@ -1,0 +1,43 @@
+scp -i VM1_key.pem VM1_key.pem azureuser@20.214.203.123:/home/azureuser/ 
+ssh -i VM1_key.pem azureuser@20.214.203.123
+
+nano file.txt
+
+azureuser@VM1:~$ chmod 400 VM1_key.pem
+azureuser@VM1:~$ chmod 400 file.txt
+azureuser@VM1:~$ scp -i VM1_key.pem file.txt azureuser@40.82.146.100:/home/azureuser/
+                                       
+ ssh -i VM1_key.pem azureuser@40.82.146.100
+
+azureuser@VM2:~$ ls
+file.txt              
+
+
+
+
+🔹 Step 1: From VM1, connect to VM2
+
+Run this on VM1:
+
+ssh azureuser@10.1.0.5
+
+👉 Enter VM2 password
+
+🔹 Step 2: Test connection
+
+If login works → ✅ your network is correct
+
+📂 Step 3: Transfer File (Main Task)
+🔹 Create file on VM1
+echo "Hello from VM1" > file.txt
+🔹 Send file to VM2
+scp file.txt azureuser@10.1.0.5:/home/azureuser/
+
+👉 Enter password
+
+🔹 Verify on VM2
+
+Login to VM2:
+
+ls
+cat file.txt                        

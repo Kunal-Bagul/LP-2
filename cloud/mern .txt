@@ -1,0 +1,93 @@
+sudo apt update
+sudo apt upgrade -y
+sudo apt install -y npm git nginx
+sudo npm install -g pm2
+
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+ 
+git clone https://github.com/Pratham-ghadge/blog-Application.git
+
+cd blog-Application/
+
+
+cd backend
+npm install
+npm run dev
+pm2 start server.js --name "blog"
+pm2 save
+pm2 startup
+
+sudo env PATH=$PATH:/usr/bin /usr/local/lib/node_modules/pm2/bin/pm2 startup systemd -u azureuser --hp /home/azureuser
+
+
+ cd frontend
+npm install
+
+nano .env
+node -v
+npm i
+npm run dev
+npm run build
+azureuser@VM2:~/blog-Application/frontend$ sudo chmod 755 /home/azureuser
+azureuser@VM2:~/blog-Application/frontend$ sudo chmod -R 755 /home/azureuser/blog-Application/frontend/dist
+azureuser@VM2:~/blog-Application/frontend$ sudo nano /etc/nginx/sites-available/blog-Application
+
+server {
+    listen 80;
+    server_name <YOUR_EC2_PUBLIC_IP>;
+
+    # Serve React frontend static files
+    root /home/azureuser/project_folder_name_main/frontend/dist;
+    index index.html;
+
+    # React Router SPA fallback — all unknown routes serve index.html
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Proxy all /api requests to Node.js backend on port 5000
+    location /api {
+        proxy_pass http://localhost:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+
+
+azureuser@VM2:~/blog-Application/frontend$ sudo rm -f /etc/nginx/sites-enabled/default
+azureuser@VM2:~/blog-Application/frontend$ sudo ln -s /etc/nginx/sites-available/blog-Application /etc/nginx/sites-enabled/
+
+
+sudo nginx -t
+
+sudo systemctl reload nginx
+
+sudo systemctl enable nginx
+
+
+
+
+pm2 kill
+
+sudo systemctl disable nginx
+
+rm -rf blog-Application/
+
+mongodb+srv://event:1234@cluster0.17nx0mc.mongodb.net/?appName=Cluster0
+
+
+Option 1 — Downgrade Cloudinary
+
+Remove current package:
+
+npm uninstall cloudinary
+
+Install compatible version:
+
+npm install cloudinary@1.41.3 multer-storage-cloudinary@4.0.0

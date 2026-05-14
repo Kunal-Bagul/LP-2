@@ -1,0 +1,33 @@
+sudo apt update
+sudo apt install nginx -y
+cd /var/www/html
+sudo rm index.nginx-debian.html
+sudo nano index.html
+sudo chmod -R 755 /var/www/html
+sudo systemctl start nginx
+sudo systemctl enable nginx
+sudo ufw allow 'Nginx Full'
+curl ifconfig.me
+
+
+Configure DNS Label
+
+Inside Public IP resource:
+
+Settings → Configuration
+
+Find:
+
+DNS name label
+
+Enter something unique:
+
+studentportal
+
+Azure creates:
+
+studentportal.centralindia.cloudapp.azure.com
+
+Click:
+
+Save

@@ -1,0 +1,96 @@
+apex class
+
+public class EmailSender {
+
+    public String toAddress {get;set;}
+    public String subject {get;set;}
+    public String body {get;set;}
+
+    public Blob fileBody {get;set;}
+    public String fileName {get;set;}
+
+    public PageReference sendEmail() {
+
+        // Simple Email Validation
+        if(toAddress == null || !toAddress.contains('@')) {
+            ApexPages.addMessage(
+                new ApexPages.Message(
+                    ApexPages.Severity.ERROR,
+                    'Invalid Email Address'
+                )
+            );
+            return null;
+        }
+
+        Messaging.SingleEmailMessage mail =
+            new Messaging.SingleEmailMessage();
+
+        mail.setToAddresses(new String[]{toAddress});
+        mail.setSubject(subject);
+        mail.setPlainTextBody(body);
+
+        // Attachment
+        if(fileBody != null) {
+            Messaging.EmailFileAttachment file =
+                new Messaging.EmailFileAttachment();
+
+            file.setFileName(fileName);
+            file.setBody(fileBody);
+
+            mail.setFileAttachments(
+                new Messaging.EmailFileAttachment[]{file}
+            );
+        }
+
+        Messaging.sendEmail(
+            new Messaging.SingleEmailMessage[]{mail}
+        );
+
+        ApexPages.addMessage(
+            new ApexPages.Message(
+                ApexPages.Severity.CONFIRM,
+                'Email Sent Successfully'
+            )
+        );
+
+        return null;
+    }
+}
+
+
+visual page 
+
+
+<apex:page controller="EmailSender">
+
+<apex:form enctype="multipart/form-data">
+
+    <apex:pageMessages />
+
+    <apex:pageBlock title="Send Email">
+
+        <apex:pageBlockSection columns="1">
+
+            <apex:inputText value="{!toAddress}"
+                            label="To"/>
+
+            <apex:inputText value="{!subject}"
+                            label="Subject"/>
+
+            <apex:inputTextarea value="{!body}"
+                                label="Message"/>
+
+            <apex:inputFile value="{!fileBody}"
+                            filename="{!fileName}"/>
+
+        </apex:pageBlockSection>
+
+        <apex:commandButton value="Send"
+                            action="{!sendEmail}"/>
+
+    </apex:pageBlock>
+
+</apex:form>
+
+</apex:page>
+

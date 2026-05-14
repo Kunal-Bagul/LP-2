@@ -1,0 +1,118 @@
+Bank Account System – Short Steps
+Step 1: Create Custom Object
+
+Go to:
+
+Setup → Object Manager → Create → Custom Object
+
+Property	Value
+Label	Bank Account
+Object Name	Bank_Account
+Record Name	Customer Name
+
+Save.
+
+Step 2: Create Fields
+
+Go to:
+
+Bank Account → Fields & Relationships → New
+
+Field Label	API Name	Data Type
+Account Number	Account_Number__c	Text
+Email	Email__c	Email
+Birth Date	Birth_Date__c	Date
+Account Type	Account_Type__c	Picklist
+Balance	Balance__c	Currency
+Step 3: Add Picklist Values
+
+For Account Type add:
+
+Savings
+Current
+Fixed Deposit
+Step 4: Make Account Number Unique
+
+Go to:
+
+Account Number Field → Edit
+
+✅ Check Unique
+
+Save.
+
+Step 5: Create Apex Class
+
+Go to:
+
+Setup → Apex Classes → New
+
+Class Name:
+
+BankAccountManager
+
+Paste the given Apex code and Save.
+
+
+public class BankAccountManager {
+
+    // MENU OPTION 1: Open a New Bank Account
+    public static void openAccount(String accNumber, String custName, String email, Date birthDate, String accType, Decimal initialDeposit) {
+        try {
+            Bank_Account__c newAccount = new Bank_Account__c(
+                Account_Number__c = accNumber,
+                Customer_Name__c = custName,
+                Email__c = email,
+                Birth_Date__c = birthDate,
+                Account_Type__c = accType,
+                Balance__c = initialDeposit
+            );
+            insert newAccount;
+            System.debug('SUCCESS: ' + accType + ' account opened for ' + custName + ' with an initial deposit of $' + initialDeposit);
+        } catch (Exception e) {
+            System.debug('ERROR: Could not open account. ' + e.getMessage());
+        }
+    }
+
+    // MENU OPTION 2: View All Accounts
+    public static void viewAllAccounts() {
+        List<Bank_Account__c> accounts = [SELECT Account_Number__c, Customer_Name__c, Account_Type__c, Balance__c FROM Bank_Account__c ORDER BY Customer_Name__c ASC LIMIT 100];
+        
+        System.debug('========== BANK ACCOUNT DIRECTORY ==========');
+        if (accounts.isEmpty()) {
+            System.debug('No bank accounts found in the system.');
+        } else {
+            for(Bank_Account__c acc : accounts) {
+                System.debug('Acc #: ' + acc.Account_Number__c + ' | Customer: ' + acc.Customer_Name__c + ' | Type: ' + acc.Account_Type__c + ' | Balance: $' + acc.Balance__c);
+            }
+        }
+        System.debug('============================================');
+    }
+
+    // MENU OPTION 3: Deposit Funds (Update)
+    public static void depositFunds(String accNumber, Decimal amount) {
+        try {
+            // Find the account by the custom Account_Number__c field
+            Bank_Account__c accToUpdate = [SELECT Id, Customer_Name__c, Balance__c FROM Bank_Account__c WHERE Account_Number__c = :accNumber LIMIT 1];
+            
+            // Add the new amount to the existing balance
+            accToUpdate.Balance__c += amount;
+            update accToUpdate;
+            
+            System.debug('SUCCESS: Deposited $' + amount + '. New balance for ' + accToUpdate.Customer_Name__c + ' is $' + accToUpdate.Balance__c);
+        } catch (QueryException e) {
+            System.debug('ERROR: No account found with Account Number: ' + accNumber);
+        }
+    }
+
+    // MENU OPTION 4: Close/Delete an Account
+    public static void closeAccount(String accNumber) {
+        try {
+            Bank_Account__c accToDelete = [SELECT Id, Customer_Name__c FROM Bank_Account__c WHERE Account_Number__c = :accNumber LIMIT 1];
+            delete accToDelete;
+            System.debug('SUCCESS: Bank account for [' + accToDelete.Customer_Name__c + '] has been successfully closed and removed from the system.');
+        } catch (QueryException e) {
+            System.debug('ERROR: No account found with Account Number: ' + accNumber);
+        }
+    }
+}

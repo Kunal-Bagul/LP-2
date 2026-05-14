@@ -1,0 +1,184 @@
+Employee Management Lightning Application – Full Steps
+
+This Salesforce Lightning Application manages Employee records with validations.
+
+The system validates:
+
+Employee Name
+Employee ID
+Salary
+Email
+Department
+Joining Date
+
+Step 1: Create Salesforce Developer Account
+
+Open:
+
+Salesforce Developer Signup
+
+Login and open:
+
+Setup
+Step 2: Create Employee Custom Object
+
+Go to:
+
+Setup → Object Manager → Create → Custom Object
+
+Employee Object Details
+Property	Value
+Label	Employee
+Plural Label	Employees
+Record Name	Employee Name
+Data Type	Text
+
+Click Save.
+
+Step 3: Create Fields for Employee Object
+
+Go to:
+
+Object Manager → Employee → Fields & Relationships → New
+
+Create the following fields:
+
+Field Label	Data Type
+Employee ID	Number
+Salary	Currency
+Email	Email
+Department	Picklist
+Joining Date	Date
+
+Save each field.
+
+Step 4: Add Picklist Values for Department
+
+For Department field add:
+
+IT
+HR
+Finance
+Marketing
+Sales
+
+Click Save.
+
+Step 5: Make Employee ID Unique
+
+Go to:
+
+Employee → Fields & Relationships → Employee ID → Edit
+
+Check:
+
+✅ Unique
+
+Click Save.
+
+Step 6: Create Validation Rules
+
+Go to:
+
+Object Manager → Employee → Validation Rules → New
+
+Validation Rule 1: Employee Name Validation
+Rule Name
+EmployeeName_Validation
+Formula
+LEN(Name) < 3
+Error Message
+Employee Name must contain at least 3 characters.
+
+Click Save.
+
+Validation Rule 2: Employee ID Validation
+Rule Name
+EmployeeID_Validation
+Formula
+Employee_ID__c <= 0
+Error Message
+Employee ID must be greater than 0.
+
+Click Save.
+
+Validation Rule 3: Salary Validation
+Rule Name
+Salary_Validation
+Formula
+OR(
+Salary__c <= 10000,
+Salary__c >= 500000
+)
+Error Message
+Salary must be greater than 10,000 and less than 500,000.
+
+Click Save.
+
+Validation Rule 4: Email Validation
+Rule Name
+Email_Validation
+Formula
+NOT(CONTAINS(Email__c, "@"))
+Error Message
+Please enter a valid email address.
+
+Click Save.
+
+Validation Rule 5: Department Validation
+Rule Name
+Department_Validation
+Formula
+ISBLANK(TEXT(Department__c))
+Error Message
+Please select a department.
+
+Click Save.
+
+Validation Rule 6: Joining Date Validation
+Rule Name
+JoiningDate_Validation
+Formula
+Joining_Date__c > TODAY()
+Error Message
+Joining Date cannot be a future date.
+
+Click Save.
+
+Step 7: Create Employee Tab
+
+Go to:
+
+Setup → Tabs → New
+
+Create a tab for:
+
+Employee
+
+Choose any tab style and Save.
+
+Step 8: Create Lightning App
+
+Go to:
+
+Setup → App Manager → New Lightning App
+
+App Details
+Field	Value
+App Name	Employee Management App
+
+Click Next.
+
+Add Navigation Items
+
+Add:
+
+Employees
+
+Click:
+
+Next
+Save & Finish
+Step 9: Test the Application
+
+Open the app and try entering invalid data.

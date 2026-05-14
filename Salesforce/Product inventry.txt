@@ -1,0 +1,171 @@
+Step 1: Create Custom Object
+
+Go to:
+
+Setup → Object Manager → Create → Custom Object
+
+Create object:
+
+Property	Value
+Label	Product Inventory
+Object Name	Product_Inventory
+Record Name	Product Name
+
+Save.
+
+Step 2: Create Fields
+
+Go to:
+
+Product Inventory → Fields & Relationships → New
+
+Create these fields:
+
+Field Name	Data Type
+Serial No	Text
+Quantity	Number
+Manufacture Date	Date
+Expiry Date	Date
+
+Save all fields.
+
+Step 3: Create Apex Controller
+
+Go to:
+
+Setup → Apex Classes → New
+
+Class Name:
+
+ProductInventoryController
+
+Paste the given Apex Controller code and Save.
+
+Step 4: Create Visualforce Page
+
+Go to:
+
+Setup → Visualforce Pages → New
+
+Page Name:
+
+ProductInventoryPage
+
+Paste the given Visualforce Page code and Save.
+
+Step 5: Add Visualforce Page to App
+
+Go to:
+
+App Launcher → Visualforce Pages
+
+
+
+public class ProductInventoryController {
+    public Product_Inventory__c product { get; set; }
+    public List<Product_Inventory__c> productList { get; set; }
+
+    public ProductInventoryController() {
+        product = new Product_Inventory__c();
+        refreshList();
+    }
+
+    public void saveProduct() {
+        try {
+            upsert product; 
+            product = new Product_Inventory__c(); 
+            refreshList();
+            ApexPages.addMessage(new ApexPages.Message(ApexPages.Severity.CONFIRM, 'Product saved successfully!'));
+        } catch (Exception e) {
+            ApexPages.addMessage(new ApexPages.Message(ApexPages.Severity.ERROR, 'Error saving product: ' + e.getMessage()));
+        }
+    }
+
+    public void refreshList() {
+        // ADD Quantity__c HERE 
+        productList = [SELECT Id, Name, Serial_No__c, Quantity__c, Manufacture_Date__c, Expiry_Date__c 
+                       FROM Product_Inventory__c 
+                       ORDER BY Name ASC];
+    }
+
+    public void editProduct() {
+        String prodId = ApexPages.currentPage().getParameters().get('prodId');
+        if (String.isNotBlank(prodId)) {
+            // ADD Quantity__c HERE TOO
+            product = [SELECT Id, Name, Serial_No__c, Quantity__c, Manufacture_Date__c, Expiry_Date__c 
+                       FROM Product_Inventory__c 
+                       WHERE Id = :prodId LIMIT 1];
+        }
+    }
+
+    public void deleteProduct() {
+        String prodId = ApexPages.currentPage().getParameters().get('prodId');
+        if (String.isNotBlank(prodId)) {
+            try {
+                Product_Inventory__c toDelete = new Product_Inventory__c(Id = prodId);
+                delete toDelete;
+                refreshList();
+                ApexPages.addMessage(new ApexPages.Message(ApexPages.Severity.INFO, 'Product removed from inventory.'));
+            } catch (Exception e) {
+                ApexPages.addMessage(new ApexPages.Message(ApexPages.Severity.ERROR, 'Error deleting product: ' + e.getMessage()));
+            }
+        }
+    }
+    
+    public void clearForm() {
+        product = new Product_Inventory__c();
+    }
+}
+
+
+
+<apex:page controller="ProductInventoryController" docType="html-5.0">
+    <apex:form id="mainForm">
+        
+        <apex:pageMessages id="messages" />
+
+        <apex:pageBlock title="Product Inventory Entry">
+            <apex:pageBlockSection columns="2">
+                <apex:inputField value="{!product.Name}" required="true" label="Product Name"/>
+                <apex:inputField value="{!product.Serial_No__c}" required="true"/>
+                
+                <apex:inputField value="{!product.Quantity__c}" required="true"/>
+                
+                <apex:pageBlockSectionItem /> 
+                
+                <apex:inputField value="{!product.Manufacture_Date__c}" />
+                <apex:inputField value="{!product.Expiry_Date__c}" />
+            </apex:pageBlockSection>
+            
+            <apex:pageBlockButtons location="bottom">
+                <apex:commandButton value="Save / Update Product" action="{!saveProduct}" reRender="mainForm" />
+                <apex:commandButton value="Clear Form" action="{!clearForm}" reRender="mainForm" immediate="true" html-formnovalidate="formnovalidate" />
+            </apex:pageBlockButtons>
+        </apex:pageBlock>
+
+        <apex:pageBlock title="Current Inventory">
+            <apex:pageBlockTable value="{!productList}" var="p">
+                
+                <apex:column headerValue="Action" width="100px">
+                    <apex:commandLink value="Edit" action="{!editProduct}" reRender="mainForm" immediate="true">
+                        <apex:param name="prodId" value="{!p.Id}" />
+                    </apex:commandLink>
+                    &nbsp;|&nbsp;
+                    <apex:commandLink value="Delete" action="{!deleteProduct}" reRender="mainForm" immediate="true" onclick="if(!confirm('Are you sure you want to delete {!p.Name}?')) return false;">
+                        <apex:param name="prodId" value="{!p.Id}" />
+                    </apex:commandLink>
+                </apex:column>
+                
+                <apex:column value="{!p.Name}" headerValue="Product Name" />
+                <apex:column value="{!p.Serial_No__c}" headerValue="Serial Number" />
+                
+                <apex:column value="{!p.Quantity__c}" headerValue="Quantity" />
+                
+                <apex:column value="{!p.Manufacture_Date__c}" headerValue="Mfg Date" />
+                <apex:column value="{!p.Expiry_Date__c}" headerValue="Expiry Date" />
+                
+            </apex:pageBlockTable>
+        </apex:pageBlock>
+        
+    </apex:form>
+</apex:page>

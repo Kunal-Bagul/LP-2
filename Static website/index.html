@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kunal | Portfolio</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f0f0f;
+      color: #f0f0f0;
+    }
+
+    /* NAV */
+    nav {
+      background: #1a1a1a;
+      padding: 16px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #c8ff00;
+    }
+    nav .logo { font-size: 22px; font-weight: bold; color: #c8ff00; letter-spacing: 2px; }
+    nav ul { list-style: none; display: flex; gap: 30px; }
+    nav ul a { color: #f0f0f0; text-decoration: none; font-size: 14px; }
+    nav ul a:hover { color: #c8ff00; }
+
+    /* HERO */
+    #hero {
+      text-align: center;
+      padding: 100px 40px;
+      background: linear-gradient(135deg, #0f0f0f, #1a1a2e);
+    }
+    #hero h1 { font-size: 56px; font-weight: bold; color: #c8ff00; letter-spacing: 3px; }
+    #hero p { font-size: 18px; color: #aaa; margin: 16px 0 32px; }
+    .btn {
+      display: inline-block;
+      padding: 12px 32px;
+      background: #c8ff00;
+      color: #000;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      border-radius: 4px;
+      margin: 6px;
+    }
+    .btn-outline { background: transparent; border: 2px solid #c8ff00; color: #c8ff00; }
+    .btn:hover { opacity: 0.85; }
+
+    /* SECTIONS */
+    section { padding: 70px 40px; }
+    section h2 { font-size: 32px; color: #c8ff00; margin-bottom: 10px; letter-spacing: 2px; }
+    .underline { width: 50px; height: 3px; background: #c8ff00; margin-bottom: 40px; }
+
+    /* ABOUT */
+    #about { background: #1a1a1a; }
+    #about p { font-size: 15px; line-height: 1.9; color: #ccc; max-width: 700px; }
+
+    /* SKILLS */
+    #skills { background: #0f0f0f; }
+    .skills-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .skill-card {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      padding: 20px;
+      text-align: center;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #ccc;
+      transition: border-color 0.3s;
+    }
+    .skill-card:hover { border-color: #c8ff00; color: #c8ff00; }
+
+    /* PROJECTS */
+    #projects { background: #1a1a1a; }
+    .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .project-card {
+      background: #0f0f0f;
+      border: 1px solid #333;
+      padding: 28px;
+      border-radius: 6px;
+      transition: border-color 0.3s;
+    }
+    .project-card:hover { border-color: #c8ff00; }
+    .project-card h3 { font-size: 18px; color: #c8ff00; margin-bottom: 10px; }
+    .project-card p { font-size: 13px; color: #aaa; line-height: 1.7; margin-bottom: 16px; }
+    .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px; padding: 4px 10px;
+      background: #222; border: 1px solid #444;
+      border-radius: 3px; color: #aaa;
+    }
+
+    /* CONTACT */
+    #contact { background: #0f0f0f; }
+    .contact-form { max-width: 500px; display: flex; flex-direction: column; gap: 16px; }
+    .contact-form input,
+    .contact-form textarea {
+      padding: 12px 16px;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      color: #f0f0f0;
+      font-size: 14px;
+      border-radius: 4px;
+      outline: none;
+      font-family: Arial, sans-serif;
+    }
+    .contact-form input:focus,
+    .contact-form textarea:focus { border-color: #c8ff00; }
+    .contact-form textarea { height: 120px; resize: none; }
+    .contact-form button {
+      padding: 12px; background: #c8ff00; color: #000;
+      font-weight: bold; font-size: 14px;
+      border: none; border-radius: 4px; cursor: pointer;
+    }
+    .contact-form button:hover { opacity: 0.85; }
+
+    /* FOOTER */
+    footer {
+      background: #1a1a1a; text-align: center;
+      padding: 24px; font-size: 13px;
+      color: #666; border-top: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="logo">KUNAL</div>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section id="hero">
+    <h1>HI, I'M Kunal</h1>
+    <p>Full-Stack Developer | PICT Pune </p>
+    <a href="#projects" class="btn">View Projects</a>
+    <a href="#contact" class="btn btn-outline">Contact Me</a>
+  </section>
+
+  <section id="about">
+    <h2>ABOUT</h2>
+    <div class="underline"></div>
+    <p>
+      I am a Computer Engineering student at PICT Pune with hands-on industry
+      experience. I completed a 4-month internship at Automation Manifold Company
+      building Java Swing applications I enjoy building full-stack web applications using the MERN stack
+      and love working with Linux and system-level programming.
+    </p>
+  </section>
+
+  <section id="skills">
+    <h2>SKILLS</h2>
+    <div class="underline"></div>
+    <div class="skills-grid">
+      <div class="skill-card">HTML / CSS</div>
+      <div class="skill-card">JavaScript</div>
+      <div class="skill-card">React.js</div>
+      <div class="skill-card">Node.js</div>
+      <div class="skill-card">Express.js</div>
+      <div class="skill-card">MongoDB</div>
+      <div class="skill-card">Java</div>
+      <div class="skill-card">Python</div>
+      <div class="skill-card">Linux</div>
+      <div class="skill-card">REST APIs</div>
+      <div class="skill-card">Git / GitHub</div>
+      <div class="skill-card">MySQL</div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>PROJECTS</h2>
+    <div class="underline"></div>
+    <div class="projects-grid">
+      <div class="project-card">
+        <h3>Mall Queue System</h3>
+        <p>SaaS platform for cashier-less self-checkout in malls. Features QR-based anti-fraud, Razorpay payments, JWT auth, and a shopkeeper analytics dashboard.</p>
+        <div class="tags">
+          <span class="tag">MERN</span>
+          <span class="tag">Razorpay</span>
+          <span class="tag">JWT</span>
+        </div>
+      </div>
+      <div class="project-card">
+        <h3>Java Swing App</h3>
+        <p>Desktop application built during a 4-month internship at Automation Manifold Company for industrial automation workflows.</p>
+        <div class="tags">
+          <span class="tag">Java</span>
+          <span class="tag">Swing</span>
+          <span class="tag">Industry</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>CONTACT</h2>
+    <div class="underline"></div>
+    <div class="contact-form">
+      <input type="text" placeholder="Your Name" />
+      <input type="email" placeholder="Your Email" />
+      <textarea placeholder="Your Message"></textarea>
+      <button onclick="this.textContent='Sent ✓'; this.disabled=true;">Send Message</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 Kunal. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

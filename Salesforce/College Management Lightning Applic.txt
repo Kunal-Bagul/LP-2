@@ -1,0 +1,242 @@
+College Management Lightning Application (Using Student1 Object)
+
+This Salesforce Lightning Application manages:
+
+Student records
+Faculty records
+
+with validation rules for accurate data entry.
+
+Step 1: Create Salesforce Developer Account
+
+Open:
+
+Salesforce Developer Signup
+
+After login:
+
+Open Setup
+Step 2: Create Custom Objects
+
+Go to:
+
+Setup → Object Manager → Create → Custom Object
+
+A. Create Student1 Object
+Property	Value
+Label	Student1
+Plural Label	Student1s
+Record Name	Student Name
+Data Type	Text
+
+Click Save.
+
+B. Create Faculty Object
+Property	Value
+Label	Faculty
+Plural Label	Faculties
+Record Name	Faculty Name
+Data Type	Text
+
+Click Save.
+
+Step 3: Create Fields for Student1 Object
+
+Go to:
+
+Object Manager → Student1 → Fields & Relationships → New
+
+Create these fields:
+
+Field Label	Data Type
+Roll Number	Number
+Marks	Number
+Email	Email
+Student Name	Text
+
+Click Save after each field.
+
+Step 4: Create Fields for Faculty Object
+
+Go to:
+
+Object Manager → Faculty → Fields & Relationships → New
+
+Create these fields:
+
+Field Label	Data Type
+Faculty ID	Number
+Salary	Currency
+Department	Picklist
+Joining Date	Date
+Step 5: Add Picklist Values for Department
+
+For Department field add:
+
+IT
+HR
+Science
+Commerce
+Management
+
+Save.
+
+Step 6: Create Validation Rules for Student1
+
+Go to:
+
+Object Manager → Student1 → Validation Rules → New
+
+Validation Rule 1: Marks should be between 0 and 100
+Rule Name
+Marks_Validation
+Formula
+OR(
+Marks__c < 0,
+Marks__c > 100
+)
+Error Message
+Marks should be between 0 and 100.
+
+Save.
+
+Validation Rule 2: Roll Number must be greater than 0
+Rule Name
+RollNumber_Validation
+Formula
+Roll_Number__c <= 0
+Error Message
+Roll number must be greater than 0.
+
+Save.
+
+Validation Rule 3: Email must contain @ symbol
+Rule Name
+Email_Validation
+Formula
+NOT(CONTAINS(Email__c, "@"))
+Error Message
+Email must contain @ symbol.
+
+Save.
+
+Validation Rule 4: Student Name cannot be blank
+Rule Name
+StudentName_Validation
+Formula
+ISBLANK(Student_Name__c)
+Error Message
+Student name cannot be blank.
+
+Save.
+
+Step 7: Create Validation Rules for Faculty
+
+Go to:
+
+Object Manager → Faculty → Validation Rules → New
+
+Validation Rule 1: Faculty Name minimum 3 characters
+Rule Name
+FacultyName_Validation
+Formula
+LEN(Name) < 3
+Error Message
+Faculty name must contain at least 3 characters.
+
+Save.
+
+Validation Rule 2: Faculty ID greater than 0
+Rule Name
+FacultyID_Validation
+Formula
+Faculty_ID__c <= 0
+Error Message
+Faculty ID must be greater than 0.
+
+Save.
+
+Step 8: Make Faculty ID Unique
+
+Go to:
+
+Faculty → Fields & Relationships → Faculty ID → Edit
+
+Check:
+
+✅ Unique
+
+Click Save.
+
+Step 9: Salary Validation
+Rule Name
+Salary_Validation
+Formula
+OR(
+Salary__c <= 10000,
+Salary__c >= 500000
+)
+Error Message
+Salary must be greater than 10,000 and less than 500,000.
+
+Save.
+
+Step 10: Department Validation
+Rule Name
+Department_Validation
+Formula
+ISBLANK(TEXT(Department__c))
+Error Message
+Please select a department.
+
+Save.
+
+Step 11: Joining Date Validation
+Rule Name
+JoiningDate_Validation
+Formula
+Joining_Date__c > TODAY()
+Error Message
+Joining date cannot be a future date.
+
+Save.
+
+Step 12: Create Tabs
+
+Go to:
+
+Setup → Tabs → New
+
+Create tabs for:
+
+Student1
+Faculty
+
+Choose any tab style and Save.
+
+Step 13: Create Lightning App
+
+Go to:
+
+Setup → App Manager → New Lightning App
+
+App Details
+Field	Value
+App Name	College Management App
+
+Click Next.
+
+Add Navigation Items
+
+Add:
+
+Student1s
+Faculties
+
+Click:
+
+Next
+Save & Finish
+Step 14: Test the Application
+
+Open the app and test validations.

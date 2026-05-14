@@ -1,0 +1,37 @@
+make apex class EmailManager
+put this
+
+public class EmailManager {
+
+    // 1. Send simple email
+    public static void sendMail(String toEmail, String sub, String body) {
+        Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+        mail.setToAddresses(new String[] { toEmail });
+        mail.setSubject(sub);
+        mail.setPlainTextBody(body);
+        
+        Messaging.sendEmail(new Messaging.SingleEmailMessage[] { mail });
+    }
+
+    // 2. Send email with attachment
+    public static void sendAttachMail(String toEmail, String sub, String body) {
+        // Create the email
+        Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+        mail.setToAddresses(new String[] { toEmail });
+        mail.setSubject(sub);
+        mail.setPlainTextBody(body);
+        
+        // Create the attachment
+        Messaging.EmailFileAttachment attach = new Messaging.EmailFileAttachment();
+        attach.setFileName('file.txt');
+        attach.setBody(Blob.valueOf('Hello, this is a test file.'));
+        
+        // Attach and Send
+        mail.setFileAttachments(new Messaging.EmailFileAttachment[] { attach }); 
+        Messaging.sendEmail(new Messaging.SingleEmailMessage[] { mail });
+    }
+}
+
+
+run in debug -> anonymous 
+call function

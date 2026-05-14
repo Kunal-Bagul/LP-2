@@ -1,0 +1,189 @@
+Student Record Management System – Short Steps
+Step 1: Create Custom Object
+
+Go to:
+
+Setup → Object Manager → Create → Custom Object
+
+Property	Value
+Label	Student
+Object Name	Student
+Record Name	Student Name
+
+Save.
+
+Step 2: Create Fields
+
+Go to:
+
+Student → Fields & Relationships → New
+
+Field Label	API Name	Data Type
+Roll No	Roll_No__c	Number
+Class	Class__c	Text
+Mobile No	Mobile_No__c	Phone
+
+Save all fields.
+
+Step 3: Create Apex Class
+
+Go to:
+
+Setup → Apex Classes → New
+
+Class Name:
+
+StudentController
+
+Paste the given Apex code and Save.
+
+Step 4: Create Visualforce Page
+
+Go to:
+
+Setup → Visualforce Pages → New
+
+Page Name:
+
+StudentPage
+
+Paste the given Visualforce Page code and Save.
+
+
+
+
+public class StudentController {
+    // Variable to hold the current student data being entered or edited in the form
+    public Student__c student { get; set; }
+    
+    // List to hold all student records to display in the data table
+    public List<Student__c> studentList { get; set; }
+
+    // Constructor: This runs automatically when the page loads
+    public StudentController() {
+        student = new Student__c(); // Initialize a blank student record for the form
+        refreshList();              // Fetch existing records immediately
+    }
+
+    // --- CREATE & UPDATE OPERATION ---
+    public void saveStudent() {
+        try {
+            // 'upsert' acts as both Insert (if there is no Id) and Update (if there is an Id)
+            upsert student; 
+            
+            // Clear the form after a successful save so the user can enter a new one
+            student = new Student__c(); 
+            
+            // Refresh the table to show the newly saved/updated record
+            refreshList(); 
+            
+            // Show a green success message on the screen
+            ApexPages.addMessage(new ApexPages.Message(ApexPages.Severity.CONFIRM, 'Student record saved successfully!'));
+        } catch (Exception e) {
+            // If saving fails (e.g., missing required field), show a red error message
+            ApexPages.addMessage(new ApexPages.Message(ApexPages.Severity.ERROR, 'Error saving record: ' + e.getMessage()));
+        }
+    }
+
+    // --- READ OPERATION ---
+    // Queries the database for all students and populates the list
+    public void refreshList() {
+        // ALWAYS include the 'Id' in queries if you plan to edit or delete records later
+        studentList = [SELECT Id, Name, Roll_No__c, Class__c, Mobile_No__c FROM Student__c ORDER BY CreatedDate DESC];
+    }
+
+    // --- EDIT PREPARATION ---
+    // Fetches a specific record from the database and loads it into the input form
+    public void editStudent() {
+        // Grab the ID passed from the Visualforce page URL parameters
+        String studentId = ApexPages.currentPage().getParameters().get('studentId');
+        
+        if (String.isNotBlank(studentId)) {
+            // Query that specific student and assign it to the 'student' variable bound to the form
+            student = [SELECT Id, Name, Roll_No__c, Class__c, Mobile_No__c FROM Student__c WHERE Id = :studentId LIMIT 1];
+        }
+    }
+
+    // --- DELETE OPERATION ---
+    public void deleteStudent() {
+        // Grab the ID passed from the Visualforce page URL parameters
+        String studentId = ApexPages.currentPage().getParameters().get('studentId');
+        
+        if (String.isNotBlank(studentId)) {
+            try {
+                // Create an empty sObject with just the ID, then delete it. 
+                // This saves us from having to write a SOQL query to find it first.
+                Student__c toDelete = new Student__c(Id = studentId);
+                delete toDelete;
+                
+                // Refresh the table to remove the deleted row
+                refreshList();
+                
+                // Show a blue info message confirming deletion
+                ApexPages.addMessage(new ApexPages.Message(ApexPages.Severity.INFO, 'Student record deleted.'));
+            } catch (Exception e) {
+                ApexPages.addMessage(new ApexPages.Message(ApexPages.Severity.ERROR, 'Error deleting record: ' + e.getMessage()));
+            }
+        }
+    }
+    
+    // --- UTILITY ---
+    // Clears out the form if the user wants to cancel editing
+    public void clearForm() {
+        student = new Student__c();
+    }
+}
+
+
+
+<apex:page controller="StudentController" docType="html-5.0">
+    
+    <apex:form id="mainForm">
+        
+        <apex:pageMessages id="messages" />
+
+        <apex:pageBlock title="Student Registration">
+            
+            <apex:pageBlockSection columns="1">
+                <apex:inputField value="{!student.Name}" required="true"/>
+                <apex:inputField value="{!student.Roll_No__c}" />
+                <apex:inputField value="{!student.Class__c}" />
+                <apex:inputField value="{!student.Mobile_No__c}" />
+            </apex:pageBlockSection>
+            
+            <apex:pageBlockButtons location="bottom">
+                <apex:commandButton value="Save / Update" action="{!saveStudent}" reRender="mainForm" />
+                
+                <apex:commandButton value="Clear Form" action="{!clearForm}" reRender="mainForm" immediate="true" html-formnovalidate="formnovalidate" />
+            </apex:pageBlockButtons>
+            
+        </apex:pageBlock>
+
+        <apex:pageBlock title="Student Records">
+            
+            <apex:pageBlockTable value="{!studentList}" var="s">
+                
+                <apex:column headerValue="Action" width="100px">
+    
+                    <apex:commandLink value="Edit" action="{!editStudent}" reRender="mainForm" immediate="true">
+                        <apex:param name="studentId" value="{!s.Id}" />
+                    </apex:commandLink>
+                    
+                    &nbsp;|&nbsp;
+                    
+                    <apex:commandLink value="Delete" action="{!deleteStudent}" reRender="mainForm" immediate="true" >
+                        <apex:param name="studentId" value="{!s.Id}" />
+                    </apex:commandLink>
+                    
+                </apex:column>
+                
+                <apex:column value="{!s.Name}" headerValue="Name" />
+                <apex:column value="{!s.Roll_No__c}" headerValue="Roll Number" />
+                <apex:column value="{!s.Class__c}" headerValue="Class" />
+                <apex:column value="{!s.Mobile_No__c}" headerValue="Mobile" />
+                
+            </apex:pageBlockTable>
+        </apex:pageBlock>
+        
+    </apex:form>
+</apex:page>
