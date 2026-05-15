@@ -83,9 +83,8 @@ bool cmp(Edge a, Edge b) {
     return a.w < b.w;
 }
 
-int parent[100];
+vector<int> parent;
 
-// Find Parent
 int findParent(int x) {
 
     if(parent[x] == x)
@@ -95,23 +94,21 @@ int findParent(int x) {
            findParent(parent[x]);
 }
 
-// Union
 void unite(int a, int b) {
 
-    parent[findParent(a)] =
-    findParent(b);
+    int pa = findParent(a);
+    int pb = findParent(b);
+
+    parent[pa] = pb;
 }
 
 void kruskal() {
 
     int n,e;
 
-    cout << "\nEnter vertices and edges: ";
     cin >> n >> e;
 
     vector<Edge> edges(e);
-
-    cout << "Enter u v w:\n";
 
     for(int i=0;i<e;i++) {
 
@@ -120,18 +117,18 @@ void kruskal() {
             >> edges[i].w;
     }
 
-    // Initialize parent
-    for(int i=0;i<n;i++)
-        parent[i] = i;
-
-    // Sort edges
     sort(edges.begin(),
          edges.end(),
          cmp);
 
-    int cost = 0;
+    parent.resize(n);
 
-    cout << "\nMST Edges:\n";
+    for(int i=0;i<n;i++)
+        parent[i] = i;
+
+    int mstCost = 0;
+
+    cout << "MST:\n";
 
     for(auto edge : edges) {
 
@@ -145,17 +142,17 @@ void kruskal() {
             cout << u
                  << " - "
                  << v
-                 << " = "
+                 << " : "
                  << w << endl;
 
-            cost += w;
+            mstCost += w;
 
             unite(u,v);
         }
     }
 
-    cout << "Minimum Cost = "
-         << cost << endl;
+    cout << "Cost = "
+         << mstCost;
 }
 
 // ================= JOB SCHEDULING =================
@@ -240,24 +237,24 @@ void jobScheduling() {
 
 // ================= DIJKSTRA =================
 
-void dijkstra() {
+void dijkstraMatrix() {
 
     int n,e;
 
-    cout << "\nEnter vertices and edges: ";
+    cout << "Enter vertices and edges: ";
     cin >> n >> e;
 
-    vector<pair<int,int>> adj[n];
+    vector<vector<int>> graph(n,
+    vector<int>(n,0));
 
     cout << "Enter u v w:\n";
 
     for(int i=0;i<e;i++) {
 
         int u,v,w;
-
         cin >> u >> v >> w;
 
-        adj[u].push_back({v,w});
+        graph[u][v] = w;
     }
 
     int source;
@@ -267,33 +264,37 @@ void dijkstra() {
 
     vector<int> dist(n,1e9);
 
+    vector<bool> visited(n,false);
+
     dist[source] = 0;
 
-    priority_queue<
-        pair<int,int>,
-        vector<pair<int,int>>,
-        greater<pair<int,int>>
-    > pq;
+    for(int count=0; count<n-1; count++) {
 
-    pq.push({0,source});
+        int u = -1;
+        int mn = 1e9;
 
-    while(!pq.empty()) {
+        // Find minimum distance node
+        for(int i=0;i<n;i++) {
 
-        int d = pq.top().first;
-        int u = pq.top().second;
+            if(!visited[i] &&
+               dist[i] < mn) {
 
-        pq.pop();
+                mn = dist[i];
+                u = i;
+            }
+        }
 
-        for(auto x : adj[u]) {
+        visited[u] = true;
 
-            int v = x.first;
-            int w = x.second;
+        // Relax neighbors
+        for(int v=0; v<n; v++) {
 
-            if(dist[v] > d + w) {
+            if(graph[u][v] != 0 &&
+               !visited[v] &&
+               dist[u] + graph[u][v] < dist[v]) {
 
-                dist[v] = d + w;
-
-                pq.push({dist[v],v});
+                dist[v] =
+                dist[u] + graph[u][v];
             }
         }
     }
@@ -310,7 +311,6 @@ void dijkstra() {
              << endl;
     }
 }
-
 // ================= SELECTION SORT =================
 
 void selectionSort() {
@@ -385,7 +385,7 @@ int main() {
                 break;
 
             case 4:
-                dijkstra();
+                dijkstraMatrix();
                 break;
 
             case 5:
